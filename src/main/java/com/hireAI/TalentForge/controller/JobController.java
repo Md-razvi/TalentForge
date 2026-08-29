@@ -29,6 +29,11 @@ public class JobController {
     public JobResponse getJobById(@PathVariable Long id){
         return  jobService.getJobById(id);
     }
+    @PatchMapping("/{id}")
+    public JobResponse updateJob(@PathVariable Long id,@RequestBody Job job){
+        return jobService.updateJob(id,job);
+    }
+
 
 
 }

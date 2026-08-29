@@ -10,6 +10,6 @@ public interface JobService {
     JobCreationResponse create (Job job);
     List <JobResponse> getAllJobs();
     JobResponse getJobById(Long id);
-    Job updateJob(Long Id,Job job);
+    JobResponse updateJob(Long Id,Job job);
     void deleteJob(Job job);
 }

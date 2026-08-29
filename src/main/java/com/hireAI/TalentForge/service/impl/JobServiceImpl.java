@@ -11,6 +11,8 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Optional;
+
 @Service
 public class JobServiceImpl implements JobService {
     private final JobRepository jobRepository;
@@ -46,8 +48,44 @@ public class JobServiceImpl implements JobService {
     }
 
     @Override
-    public Job updateJob(Long Id, Job job) {
-        return null;
+    public JobResponse updateJob(Long Id, Job job) {
+        CustomUserDetails customUserDetails=(CustomUserDetails)
+                SecurityContextHolder.getContext().
+                        getAuthentication().getPrincipal();
+        User currentUser=customUserDetails.getUser();
+
+        Optional<Job> exiting_job=jobRepository.findById(Id);
+        if(exiting_job.isEmpty()){
+            throw new RuntimeException("The given id does not exists for job updation");
+        }
+        Job updatedJob = getUpdatedJob(job, exiting_job, currentUser);
+        Job savedjob=jobRepository.save(updatedJob);
+            return toJobResponse(savedjob);
+
+
+    }
+
+    private static Job getUpdatedJob(Job job, Optional<Job> exiting_job, User currentUser) {
+        Job updatedJob= exiting_job.get();
+        if(!updatedJob.getRecruiter().getId().equals(currentUser.getId())){
+            throw new RuntimeException("You are not allowed to update this job");
+        }
+        if (job.getSalary() != null) {
+            updatedJob.setSalary(job.getSalary());
+        }
+
+        if (job.getDescription() != null) {
+            updatedJob.setDescription(job.getDescription());
+        }
+
+        if (job.getTitle() != null) {
+            updatedJob.setTitle(job.getTitle());
+        }
+
+        if (job.getLocation() != null) {
+            updatedJob.setLocation(job.getLocation());
+        }
+        return updatedJob;
     }
 
     @Override
