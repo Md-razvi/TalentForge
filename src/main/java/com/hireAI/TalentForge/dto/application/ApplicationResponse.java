@@ -6,7 +6,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class ApplicationResponse {
-    private Long id;
+    private Long app_Id;
     private Long jobId;
     private String message;
 }
